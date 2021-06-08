@@ -77,7 +77,88 @@ static void Main(string[] args)
     // Create single instance of sample data from first line of dataset for model input
     ModelInput sampleData = new ModelInput()
     {
-        Comment = @"  ==He is a Rapist!!!!!== Please edit the article to include this important fact. Thank You.  — Preceding unsigned comment added by   •   ",
+        Comment = @"Whatever",
+    };
+
+    // Make a single prediction on the sample data and print results
+    var predictionResult = ConsumeModel.Predict(sampleData);
+}
+```
+
+# Regression - Taxi Fare
+Prediction project trained on the [`taxi-fare-full.csv`](https://github.com/dotnet/machinelearning-samples/blob/main/samples/csharp/getting-started/Regression_TaxiFarePrediction/TaxiFarePrediction/Data/taxi-fare-full.csv) dataset
+
+```csharp
+public class ModelOutput
+{
+    public float Score { get; set; }
+}
+```
+
+```csharp
+public class ModelInput
+{
+    [ColumnName("vendor_id"), LoadColumn(0)]
+    public string Vendor_id { get; set; }
+
+    [ColumnName("rate_code"), LoadColumn(1)]
+    public float Rate_code { get; set; }
+
+    [ColumnName("passenger_count"), LoadColumn(2)]
+    public float Passenger_count { get; set; }
+
+    [ColumnName("trip_time_in_secs"), LoadColumn(3)]
+    public float Trip_time_in_secs { get; set; }
+
+    [ColumnName("trip_distance"), LoadColumn(4)]
+    public float Trip_distance { get; set; }
+
+    [ColumnName("payment_type"), LoadColumn(5)]
+    public string Payment_type { get; set; }
+
+    [ColumnName("fare_amount"), LoadColumn(6)]
+    public float Fare_amount { get; set; }
+}
+```
+```csharp
+public class ConsumeModel
+{
+    private static Lazy<PredictionEngine<ModelInput, ModelOutput>> PredictionEngine = new Lazy<PredictionEngine<ModelInput, ModelOutput>>(CreatePredictionEngine);
+
+    // For more info on consuming ML.NET models, visit https://aka.ms/mlnet-consume
+    // Method for consuming model in your app
+    public static ModelOutput Predict(ModelInput input)
+    {
+        ModelOutput result = PredictionEngine.Value.Predict(input);
+        return result;
+    }
+
+    public static PredictionEngine<ModelInput, ModelOutput> CreatePredictionEngine()
+    {
+        // Create new MLContext
+        MLContext mlContext = new MLContext();
+
+        // Load model & create prediction engine
+        string modelPath = @"C:\Users\seb\AppData\Local\Temp\MLVSTools\ModelBuilderTestML\ModelBuilderTestML.Model\MLModel.zip";
+        ITransformer mlModel = mlContext.Model.Load(modelPath, out var modelInputSchema);
+        var predEngine = mlContext.Model.CreatePredictionEngine<ModelInput, ModelOutput>(mlModel);
+
+        return predEngine;
+    }
+}
+```
+```csharp
+static void Main(string[] args)
+{
+    // Create single instance of sample data from first line of dataset for model input
+    ModelInput sampleData = new ModelInput()
+    {
+        Vendor_id = @"CMT",
+        Rate_code = 1F,
+        Passenger_count = 1F,
+        Trip_time_in_secs = 1271F,
+        Trip_distance = 3.8F,
+        Payment_type = @"CRD",
     };
 
     // Make a single prediction on the sample data and print results
